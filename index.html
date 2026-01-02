@@ -1,0 +1,1017 @@
+<html lang="it"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Appunti</title>
+<link rel="icon" href="icon.jpg" type="image/jpeg">
+<link rel="apple-touch-icon" href="icon.jpg">
+<link rel="manifest" href="manifest.json">
+
+<style>
+/* ----------------- GENERALE ----------------- */
+body {
+    margin: 0;
+    padding: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto;
+    background-color: #f9f7f1;
+    background-image: url('https://www.transparenttextures.com/patterns/paper-fibers.png');
+    background-repeat: repeat;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background 0.3s ease;
+    flex-direction: column;
+    overflow-x: hidden;
+}
+
+.screen-box {
+    background: rgba(255,255,255,0.85);
+    padding: 32px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 400px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: center;
+}
+
+.hidden { display: none; }
+
+.screen-enter { opacity: 0; transform: translateY(40px); }
+.screen-enter-active { opacity: 1; transform: translateY(0); transition: opacity .4s ease, transform .4s ease; }
+.screen-exit { opacity: 1; transform: translateY(0); }
+.screen-exit-active { opacity: 0; transform: translateY(-40px); transition: opacity .4s ease, transform .4s ease; }
+
+h2 { margin: 0; text-align: center; font-size: 1.8rem; color: #333; }
+
+.input-field { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.input-field input, .input-field select { padding: 12px; font-size: 1rem; border: 1px solid #ccc; border-radius: 10px; width: 100%; }
+
+.btn { padding: 12px; border: none; border-radius: 10px; font-size: 1rem; cursor: pointer; background-color: #333; color: white; transition: background 0.2s; width: 100%; }
+.btn:hover { background-color: #555; }
+
+.register-link { text-align: center; font-size: 0.95rem; width: 100%; }
+.register-link a { color: #333; font-weight: bold; text-decoration: none; cursor: pointer; }
+
+.google-login-btn { display: flex; align-items: center; justify-content: center; gap: 10px; background: #ffffff; border: 1px solid #dadce0; border-radius: 10px; padding: 12px; cursor: pointer; transition: background 0.2s; width: 100%; }
+.google-login-btn:hover { background: #f7f8f8; }
+.google-login-btn img { width: 24px; height: 24px; }
+.google-login-btn span { color: #000000; font-size: 1rem; font-weight: 500; }
+
+.error-msg { font-size: 0.85rem; color: #d80000; margin-top: -6px; display: none; }
+
+/* ----------------- MAIN APP ----------------- */
+.app-container { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; padding: 20px; gap: 24px; }
+.main-title { font-size: 2.2rem; font-weight: 700; color: #222; margin: 0; text-align: center; }
+
+.cards-grid { width: 100%; display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; justify-items: center; }
+.card { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.12); cursor: pointer; position: relative; display: flex; flex-direction: column; width: 100%; }
+.card-img { width: 100%; height: 130px; object-fit: cover; }
+.card-footer { width: 100%; background: rgba(0,0,0,0.5); color: white; text-align: center; padding: 12px 0; font-size: 1rem; font-weight: 600; letter-spacing: 0.5px; position: absolute; bottom: 0; }
+
+.bottom-bar { margin-top: 10px; width: 100%; max-width: 420px; background: #2e2d2b; padding: 14px 0; border-radius: 14px; display: flex; justify-content: space-around; align-items: center; }
+.bb-icon { width: 28px; height: 28px; cursor: pointer; opacity: 0.9; fill: #fff; display: flex; justify-content: center; align-items: center; font-size: 28px; background: none; border: none; color: white; padding: 0; line-height: 1; }
+.bb-icon:hover { opacity: 1; }
+
+/* ----------------- SETTINGS SCREEN ----------------- */
+#settings-screen select { cursor: pointer; }
+
+/* ----------------- MIEI APPUNTI SCREEN ----------------- */
+#my-notes-screen { height: 100vh; position: relative; }
+.my-notes-container { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+.notes-header { position: relative; overflow: visible; height: 150px; margin: -32px -32px 0 -32px; }
+.notes-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.notes-title { position: absolute; bottom: 0; width: 100%; background: rgba(0,0,0,0.5); color: white; text-align: center; font-size: 1.2rem; padding: 6px 0; }
+.notes-content { width: 100%; padding: 16px; text-align: center; flex-grow: 1; }
+
+/* NUOVA CARD AGGIUNGI APPUNTO */
+.add-note-card { background: #ffffff; border: 2px solid #0f0f0f; border-radius: 18px; display: flex; align-items: center; justify-content: center; cursor: pointer; height: 130px; width: 100%; transition: background 0.2s, transform 0.2s; }
+.add-note-card:hover { background: #ffeaea; transform: scale(1.05); }
+.add-note-content { font-size: 1rem; font-weight: 600; color: #0f0f0f; text-align: center; }
+.add-note-card.small { width: 60px; height: 60px; border-radius: 12px; font-size: 1.5rem; display: flex; align-items: center; justify-content: center; border: 2px solid #0f0f0f; background: #fff; color: #0f0f0f; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.2); transition: transform 0.2s; }
+.add-note-card.small:hover { transform: scale(1.1); background: #ffeaea; }
+
+/* SCROLL PER APPUNTI */
+#notes-container {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding-right: 4px; /* spazio per scrollbar */
+    margin-top: 16px;
+}
+
+/* STILE PER IMMAGINI APPUNTO */
+.note-img { max-width: 100%; max-height: 120px; cursor: pointer; border-radius: 10px; margin-top: 8px; object-fit: cover; transition: transform 0.2s; }
+.note-img:hover { transform: scale(1.05); }
+
+/* OVERLAY IMMAGINE */
+#img-overlay { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.8); justify-content:center; align-items:center; z-index:1000; }
+#img-overlay img { max-width:90%; max-height:90%; border-radius: 10px; }
+
+/* MENU POPUP */
+#menu-popup { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1500; justify-content: flex-start; }
+#menu-popup .menu-content { width: 250px; max-width: 80%; height: 100%; background: #fff; padding: 20px; box-shadow: 2px 0 10px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 16px; }
+#menu-popup .menu-content button { padding: 10px; font-size: 1rem; border: none; background: #f2f2f2; border-radius: 8px; cursor: pointer; text-align: left; }
+#menu-popup .menu-content button:hover { background: #ddd; }
+#ideas-container {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding-right: 4px;
+    margin-top: 16px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen" class="screen-box hidden">
+    <h2>Accedi</h2>
+    <div class="input-field">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="Inserisci la tua email">
+        <div class="error-msg" id="login-email-error"></div>
+    </div>
+    <div class="input-field">
+        <label>Password</label>
+        <input type="password" id="login-password" placeholder="Inserisci la password">
+        <div class="error-msg" id="login-password-error"></div>
+    </div>
+    <button class="btn">Accedi</button>
+    <div id="google-btn" class="google-login-btn">
+        <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg">
+        <span>Accedi con Google</span>
+    </div>
+    <div class="register-link">Sei nuovo? <a id="go-to-register">Registrati</a></div>
+</div>
+
+<!-- REGISTER -->
+<div id="register-screen" class="screen-box hidden">
+    <h2>Registrati</h2>
+    <div class="input-field">
+        <label>Email</label>
+        <input type="email" id="register-email" placeholder="Inserisci la tua email">
+        <div class="error-msg" id="register-email-error"></div>
+    </div>
+    <div class="input-field">
+        <label>Password</label>
+        <input type="password" id="register-password" placeholder="Crea una password">
+        <div class="error-msg" id="register-password-error"></div>
+    </div>
+    <button class="btn">Crea Account</button>
+    <div class="register-link">Hai già un account? <a id="back-to-login">Accedi</a></div>
+</div>
+
+<!-- MAIN APP -->
+<div id="main-app" class="screen-box">
+    <div class="app-container">
+        <h1 class="main-title">Appunti</h1>
+        <div class="cards-grid">
+            <div class="card"><img src="appunti.jpg" class="card-img"><div class="card-footer">I MIEI APPUNTI</div></div>
+            <div class="card"><img src="idee.jpg" class="card-img"><div class="card-footer">IDEE</div></div>
+            <div class="card"><img src="listacosedafare.jpg" class="card-img"><div class="card-footer">LISTA COSE DA FARE</div></div>
+            <div class="card"><img src="altro.jpg" class="card-img"><div class="card-footer">ALTRO</div></div>
+        </div>
+        <div class="bottom-bar">
+            <button id="settings-icon" class="bb-icon">⚙️</button>
+            <button id="info-icon" class="bb-icon">ℹ️</button>
+            <button id="menu-btn" class="bb-icon">☰</button>
+        </div>
+    </div>
+</div>
+
+<!-- SETTINGS SCREEN -->
+<div id="settings-screen" class="screen-box hidden">
+    <h2>Impostazioni</h2>
+    <div class="input-field">
+        <label>Email</label>
+        <input type="email" id="settings-email" disabled="">
+    </div>
+    <div class="input-field">
+        <label>Password</label>
+        <input type="password" id="settings-password">
+        <div class="error-msg" id="settings-password-error"></div>
+    </div>
+    <button class="btn" id="update-password-btn">Aggiorna Password</button>
+    <div class="input-field">
+        <label>Lingua</label>
+        <select id="settings-language">
+            <option value="it">Italiano</option>
+            <option value="en">English</option>
+            <option value="fr">Français</option>
+            <option value="es">Español</option>
+            <option value="de">Deutsch</option>
+        </select>
+    </div>
+    <div class="input-field">
+        <label>Tema</label>
+        <select id="settings-theme">
+            <option value="light">Chiaro</option>
+            <option value="dark">Scuro</option>
+        </select>
+    </div>
+    <button class="btn" id="back-to-app">Torna all'App</button>
+</div>
+
+<!-- MIEI APPUNTI SCREEN -->
+<div id="my-notes-screen" class="screen-box hidden">
+    <div class="my-notes-container">
+        <div class="notes-header">
+            <img src="appunti.jpg" class="notes-img">
+            <div class="notes-title">I MIEI APPUNTI</div>
+
+            <!-- Quadrante "+" ridotto sopra l'immagine -->
+            <div class="add-note-card small" style="position: absolute; top: 10px; right: 10px;">
+                <div class="add-note-content">+</div>
+            </div>
+        </div>
+
+        <!-- Container dove andranno tutti i quadranti appunti -->
+        <div id="notes-container"></div>
+
+        <button class="btn" id="back-to-main">Torna indietro</button>
+    </div>
+</div>
+<!-- IDEE SCREEN -->
+<div id="ideas-screen" class="screen-box hidden">
+    <div class="my-notes-container">
+
+        <div class="notes-header">
+            <img src="idee.jpg" class="notes-img">
+            <div class="notes-title">IDEE</div>
+
+            <!-- pulsante + identico -->
+            <div class="add-note-card small add-idea-card"
+                 style="position:absolute; top:10px; right:10px;">
+                +
+            </div>
+        </div>
+
+        <!-- stesso container scrollabile -->
+        <div id="ideas-container"></div>
+
+        <button class="btn" id="back-from-ideas">Torna indietro</button>
+    </div>
+</div>
+
+
+<!-- OVERLAY INFORMAZIONI -->
+<div id="info-overlay"
+     style="
+        display:none;
+        position:fixed;
+        top:0; left:0;
+        width:100%; height:100%;
+        background:rgba(0,0,0,0.8);
+        justify-content:center;
+        align-items:center;
+        z-index:1001;
+     ">
+  
+  <div style="
+        background:#fff;
+        max-width:420px;
+        width:90%;
+        padding:22px;
+        border-radius:16px;
+        font-family:system-ui, sans-serif;
+        line-height:1.55;
+        color:#333;
+        display:flex;
+        flex-direction:column;
+        gap:14px;
+     ">
+
+    <h2 style="text-align:center; margin:0; font-size:1.6rem;">Informazioni & Privacy</h2>
+
+    <p>
+      <strong>🔒 Privacy</strong><br>
+      I tuoi dati vengono salvati <strong>solo sul tuo dispositivo</strong> tramite LocalStorage.
+      Nessuna informazione viene inviata a server esterni.
+    </p>
+
+    <p>
+      <strong>📝 Funzionamento dell’app</strong><br>
+      • Puoi scrivere appunti<br>
+      • Puoi incollare immagini<br>
+      • I dati rimangono salvati anche chiudendo l’app<br>
+      • Puoi modificare password, lingua e tema nelle Impostazioni
+    </p>
+
+    <p>
+      <strong>⚠️ Attenzione</strong><br>
+      Se cancelli i dati del browser, tutti gli appunti andranno persi.
+    </p>
+
+    <button id="close-info" class="btn" style="width:100%;">Chiudi</button>
+
+  </div>
+</div>
+
+<!-- OVERLAY PER IMMAGINE -->
+<div id="img-overlay"><img src=""><div></div></div>
+
+<!-- MENU POPUP -->
+<div id="menu-popup" style="display: flex;">
+    <div class="menu-content">
+        <button id="menu-my-notes">📄 I MIEI APPUNTI</button>
+        <button id="menu-idee">💡 IDEE</button>
+        <button id="menu-to-do">📝 LISTA COSE DA FARE</button>
+        <button id="menu-altro">📚 ALTRO</button>
+        <button id="menu-settings">⚙️ Impostazioni</button>
+        <button id="menu-info">ℹ️ Info &amp; Privacy</button>
+        <button id="menu-logout">🚪 Esci</button>
+    </div>
+</div>
+<!-- TO-DO LIST SCREEN -->
+<div id="todo-screen" class="screen-box hidden">
+    <div class="my-notes-container">
+        <div class="notes-header">
+            <img src="listacosedafare.jpg" class="notes-img">
+            <div class="notes-title">LISTA COSE DA FARE</div>
+
+            <!-- pulsante + per aggiungere attività -->
+            <div class="add-note-card small add-todo-card" style="position:absolute; top:10px; right:10px;">
+                +
+            </div>
+        </div>
+
+        <!-- container scrollabile -->
+        <div id="todo-container"></div>
+
+        <button class="btn" id="back-from-todo">Torna indietro</button>
+    </div>
+</div>
+<!-- ALTRO SCREEN -->
+<div id="other-screen" class="screen-box hidden">
+    <div class="my-notes-container">
+        <div class="notes-header">
+            <img src="altro.jpg" class="notes-img">
+            <div class="notes-title">ALTRO</div>
+
+            <!-- pulsante + per aggiungere contenuti -->
+            <div class="add-note-card small add-other-card" style="position:absolute; top:10px; right:10px;">
+                +
+            </div>
+        </div>
+
+        <!-- container scrollabile -->
+        <div id="other-container"></div>
+
+        <button class="btn" id="back-from-other">Torna indietro</button>
+    </div>
+</div>
+
+<script>
+// ---------- VARIABILI GLOBALI ----------
+let currentUser = null;
+const loginScreen = document.getElementById("login-screen");
+const registerScreen = document.getElementById("register-screen");
+const mainApp = document.getElementById("main-app");
+const settingsScreen = document.getElementById("settings-screen");
+const myNotesScreen = document.getElementById("my-notes-screen");
+const ideasScreen = document.getElementById("ideas-screen");
+
+const goToRegister = document.getElementById("go-to-register");
+const backToLogin = document.getElementById("back-to-login");
+const settingsIcon = document.getElementById("settings-icon");
+const updatePasswordBtn = document.getElementById("update-password-btn");
+const backToAppBtn = document.getElementById("back-to-app");
+const settingsEmailInput = document.getElementById("settings-email");
+const settingsPasswordInput = document.getElementById("settings-password");
+const settingsPasswordError = document.getElementById("settings-password-error");
+const settingsLanguage = document.getElementById("settings-language");
+const settingsTheme = document.getElementById("settings-theme");
+
+const notesContainer = document.getElementById("notes-container");
+const ideasContainer = document.getElementById("ideas-container");
+
+const addNoteBtn = document.querySelector("#my-notes-screen .add-note-card");
+const addIdeaBtn = document.querySelector(".add-idea-card");
+
+const imgOverlay = document.getElementById("img-overlay");
+const overlayImg = imgOverlay.querySelector("img");
+
+const menuPopup = document.getElementById("menu-popup");
+const menuMyNotes = document.getElementById("menu-my-notes");
+const menuIdee = document.getElementById("menu-idee");
+const menuToDo = document.getElementById("menu-to-do");
+const menuAltro = document.getElementById("menu-altro");
+const menuSettings = document.getElementById("menu-settings");
+const menuInfo = document.getElementById("menu-info");
+const menuLogout = document.getElementById("menu-logout");
+const menuBtn = document.getElementById("menu-btn");
+
+const backToMainBtn = document.getElementById("back-to-main");
+const backFromIdeasBtn = document.getElementById("back-from-ideas");
+const todoScreen = document.getElementById("todo-screen");
+const backFromTodo = document.getElementById("back-from-todo");
+const todoContainer = document.getElementById("todo-container");
+const addTodoBtn = document.querySelector(".add-todo-card");
+const otherScreen = document.getElementById("other-screen");
+const backFromOther = document.getElementById("back-from-other");
+const otherContainer = document.getElementById("other-container");
+const addOtherBtn = document.querySelector(".add-other-card");
+addOtherBtn.addEventListener("click", () => {
+    const otherDiv = document.createElement("div");
+    otherDiv.style.display = "flex";
+    otherDiv.style.alignItems = "flex-start";
+    otherDiv.style.background = "#fff";
+    otherDiv.style.padding = "8px";
+    otherDiv.style.marginTop = "8px";
+    otherDiv.style.borderRadius = "10px";
+    otherDiv.style.gap = "8px";
+
+    const textarea = document.createElement("textarea");
+    textarea.placeholder = "Scrivi qui...";
+    textarea.style.flex = "1";
+    textarea.style.minHeight = "80px";
+    textarea.style.padding = "8px";
+    textarea.style.fontSize = "1rem";
+    textarea.style.borderRadius = "10px";
+    textarea.style.border = "1px solid #ccc";
+    textarea.style.resize = "vertical";
+    textarea.style.outline = "none";
+
+    otherDiv.appendChild(textarea);
+    otherContainer.appendChild(otherDiv);
+    textarea.focus();
+
+    if(!currentUser.data.other) currentUser.data.other = [];
+    const otherObj = { type: "text", content: "", image: null };
+    currentUser.data.other.push(otherObj);
+
+    textarea.addEventListener("input", () => {
+        otherObj.content = textarea.value;
+        saveAccount(currentUser.email, currentUser.password, currentUser.data);
+    });
+
+    textarea.addEventListener("paste", (e) => {
+        handlePasteImage(e, otherDiv, otherObj);
+    });
+});
+
+addTodoBtn.addEventListener("click", () => {
+    const todoDiv = document.createElement("div");
+    todoDiv.style.display = "flex";
+    todoDiv.style.alignItems = "flex-start";
+    todoDiv.style.background = "#fff";
+    todoDiv.style.padding = "8px";
+    todoDiv.style.marginTop = "8px";
+    todoDiv.style.borderRadius = "10px";
+    todoDiv.style.gap = "8px";
+
+    const textarea = document.createElement("textarea");
+    textarea.placeholder = "Scrivi un’attività...";
+    textarea.style.flex = "1";
+    textarea.style.minHeight = "80px";
+    textarea.style.padding = "8px";
+    textarea.style.fontSize = "1rem";
+    textarea.style.borderRadius = "10px";
+    textarea.style.border = "1px solid #ccc";
+    textarea.style.resize = "vertical";
+    textarea.style.outline = "none";
+
+    todoDiv.appendChild(textarea);
+    todoContainer.appendChild(todoDiv);
+    textarea.focus();
+
+    if(!currentUser.data.todos) currentUser.data.todos = [];
+    const todoObj = { type: "text", content: "", image: null };
+    currentUser.data.todos.push(todoObj);
+
+    // Salvataggio automatico testo
+    textarea.addEventListener("input", () => {
+        todoObj.content = textarea.value;
+        saveAccount(currentUser.email, currentUser.password, currentUser.data);
+    });
+
+    // Gestione incolla immagini
+    textarea.addEventListener("paste", (e) => {
+        handlePasteImage(e, todoDiv, todoObj);
+    });
+});
+
+// ---------- FUNZIONE PER CAMBIO SCHERMI ----------
+function switchScreens(from, to) {
+    if (!currentUser || !currentUser.data) return; // non fare nulla se utente non loggato
+
+    from.classList.add("screen-exit");
+    setTimeout(() => {
+        from.classList.add("screen-exit-active");
+        setTimeout(() => {
+            from.classList.add("hidden");
+            from.classList.remove("screen-exit","screen-exit-active");
+            to.classList.remove("hidden");
+            to.classList.add("screen-enter");
+            setTimeout(()=>to.classList.add("screen-enter-active"),20);
+            setTimeout(()=>to.classList.remove("screen-enter","screen-enter-active"),400);
+        },10);
+    },10);
+}
+function loadTodos() {
+    if (!currentUser || !currentUser.data) return; // non fare nulla se utente non loggato
+
+    todoContainer.innerHTML = "";
+    if (!currentUser.data.todos) currentUser.data.todos = [];
+
+    currentUser.data.todos.forEach(todo => {
+        if (todo.type === "img") {
+            const img = document.createElement("img");
+            img.src = todo.content;
+            img.className = "note-img";
+            img.addEventListener("click", () => {
+                overlayImg.src = todo.content;
+                imgOverlay.style.display = "flex";
+            });
+            todoContainer.appendChild(img);
+        } else {
+            const div = document.createElement("div");
+            div.textContent = todo.content;
+            div.style.background = "#fff";
+            div.style.padding = "8px";
+            div.style.marginTop = "8px";
+            div.style.borderRadius = "10px";
+            div.style.cursor = "pointer";
+            div.addEventListener("click", () => editTodo(div));
+            todoContainer.appendChild(div);
+        }
+    });
+}
+function loadOther() {
+    otherContainer.innerHTML = "";
+    if (!currentUser.data.other) currentUser.data.other = [];
+if (!currentUser || !currentUser.data) return; // non fare nulla se utente non loggato
+
+    currentUser.data.other.forEach(item => {
+        if(item.type === "img"){
+            const img = document.createElement("img");
+            img.src = item.content;
+            img.className = "note-img";
+            img.addEventListener("click", () => { overlayImg.src = item.content; imgOverlay.style.display = "flex"; });
+            otherContainer.appendChild(img);
+        } else {
+            const div = document.createElement("div");
+            div.textContent = item.content;
+            div.style.background = "#fff";
+            div.style.padding = "8px";
+            div.style.marginTop = "8px";
+            div.style.borderRadius = "10px";
+            div.style.cursor = "pointer";
+            div.addEventListener("click", () => editOther(div));
+            otherContainer.appendChild(div);
+        }
+    });
+}
+
+function editOther(div){
+    const textarea = document.createElement("textarea");
+    textarea.value = div.textContent;
+    textarea.style.width = "100%";
+    textarea.style.minHeight = "80px";
+    textarea.style.padding = "8px";
+    textarea.style.fontSize = "1rem";
+    textarea.style.borderRadius = "12px";
+    textarea.style.border = "1px solid #ccc";
+    textarea.style.resize = "vertical";
+    textarea.style.outline = "none";
+
+    const oldText = div.textContent;
+    div.textContent = "";
+    div.appendChild(textarea);
+    textarea.focus();
+
+    textarea.addEventListener("keydown", (e) => {
+        if(e.key === "Enter" && !e.shiftKey){
+            e.preventDefault();
+            const val = textarea.value.trim();
+            if(val){
+                div.textContent = val;
+                const idx = currentUser.data.other.findIndex(x => x.content === oldText && x.type !== "img");
+                if(idx > -1) currentUser.data.other[idx].content = val;
+                saveAccount(currentUser.email, currentUser.password, currentUser.data);
+            }
+        }
+    });
+}
+
+function editTodo(div){
+    if (!currentUser || !currentUser.data) return; // non fare nulla se utente non loggato
+
+    const textarea=document.createElement("textarea");
+    textarea.value=div.textContent;
+    textarea.style.width="100%";
+    textarea.style.minHeight="80px";
+    textarea.style.padding="8px";
+    textarea.style.fontSize="1rem";
+    textarea.style.borderRadius="12px";
+    textarea.style.border="1px solid #ccc";
+    textarea.style.resize="vertical";
+    textarea.style.outline="none";
+
+    const oldText = div.textContent;
+    div.textContent = "";
+    div.appendChild(textarea);
+    textarea.focus();
+
+    textarea.addEventListener("keydown", (e) => {
+        if(e.key === "Enter" && !e.shiftKey){
+            e.preventDefault();
+            const val = textarea.value.trim();
+            if(val){
+                div.textContent = val;
+                const idx = currentUser.data.todos.findIndex(x => x.content === oldText && x.type !== "img");
+                if(idx > -1) currentUser.data.todos[idx].content = val;
+                saveAccount(currentUser.email, currentUser.password, currentUser.data);
+            }
+        }
+    });
+}
+
+// ---------- VALIDAZIONE ----------
+function validateEmail(email,errorEl){
+    if(!email.endsWith("@gmail.com")){errorEl.textContent="Email non valida (usa @gmail.com)"; errorEl.style.display="block"; return false;}
+    errorEl.style.display="none"; return true;
+}
+function validatePassword(password,errorEl){
+    const regex=/^(?=.*[A-Z])(?=.*[!@#$%^&*(),.?":{}|<>]).{12,}$/;
+    if(!regex.test(password)){errorEl.textContent="Password almeno 12 caratteri, una maiuscola e un simbolo"; errorEl.style.display="block"; return false;}
+    errorEl.style.display="none"; return true;
+}
+
+// ---------- LOCAL STORAGE ----------
+function saveAccount(email,password,data={}){localStorage.setItem("account_"+email,JSON.stringify({email,password,data}));}
+function loadAccount(email){const acc=localStorage.getItem("account_"+email); return acc?JSON.parse(acc):null;}
+
+// ---------- LOGIN ----------
+document.querySelector("#login-screen .btn").addEventListener("click", ()=> {
+    const email=document.getElementById("login-email").value;
+    const password=document.getElementById("login-password").value;
+    const emailError=document.getElementById("login-email-error");
+    const passwordError=document.getElementById("login-password-error");
+    if(!validateEmail(email,emailError) || !validatePassword(password,passwordError)) return;
+    const acc=loadAccount(email);
+    if(acc && acc.password===password){
+        currentUser=acc; localStorage.setItem("currentUser", email); showMainApp();
+    }else{ passwordError.textContent="Credenziali non valide"; passwordError.style.display="block";}
+});
+
+// ---------- REGISTRAZIONE ----------
+document.querySelector("#register-screen .btn").addEventListener("click", ()=> {
+    const email=document.getElementById("register-email").value;
+    const password=document.getElementById("register-password").value;
+    const emailError=document.getElementById("register-email-error");
+    const passwordError=document.getElementById("register-password-error");
+    if(!validateEmail(email,emailError) || !validatePassword(password,passwordError)) return;
+    saveAccount(email,password,{notes:[], ideas:[]});
+    currentUser=loadAccount(email);
+    localStorage.setItem("currentUser", email);
+    alert("Account creato!");
+    showMainApp();
+});
+
+// ---------- MOSTRA MAIN APP ----------
+function showMainApp(){
+    const visibleScreen=document.querySelector(".screen-box:not(.hidden)");
+    if(visibleScreen) switchScreens(visibleScreen, mainApp);
+    const theme = localStorage.getItem("theme")||"light";
+    document.body.style.backgroundColor=theme==="dark"?"#1e1e1e":"#f9f7f1";
+    const lang = localStorage.getItem("lang")||"it";
+    settingsLanguage.value=lang;
+    applyLanguage(lang);
+    loadNotes();
+}
+
+// ---------- FUNZIONE CARICAMENTO APPUNTI ----------
+function loadNotes(){
+    notesContainer.innerHTML="";
+    if(!currentUser.data.notes) currentUser.data.notes=[];
+    currentUser.data.notes.forEach(n=>{
+        if(n.type==="img"){
+            const img=document.createElement("img");
+            img.src=n.content;
+            img.className="note-img";
+            img.addEventListener("click",()=>{overlayImg.src=n.content; imgOverlay.style.display="flex";});
+            notesContainer.appendChild(img);
+        }else{
+            const div=document.createElement("div");
+            div.textContent=n.content;
+            div.style.background="#fff";
+            div.style.padding="8px";
+            div.style.marginTop="8px";
+            div.style.borderRadius="10px";
+            div.style.cursor="pointer";
+            div.addEventListener("click",()=>editNote(div));
+            notesContainer.appendChild(div);
+        }
+    });
+}
+
+// ---------- FUNZIONE CARICAMENTO IDEE ----------
+function loadIdeas() {
+    if (!currentUser || !currentUser.data) return; // ✅ protezione
+
+    ideasContainer.innerHTML = "";
+    if (!currentUser.data.ideas) currentUser.data.ideas = [];
+
+    currentUser.data.ideas.forEach(i => {
+        if (i.type === "img") {
+            const img = document.createElement("img");
+            img.src = i.content;
+            img.className = "note-img";
+            img.addEventListener("click", () => {
+                overlayImg.src = i.content;
+                imgOverlay.style.display = "flex";
+            });
+            ideasContainer.appendChild(img);
+        } else {
+            const div = document.createElement("div");
+            div.textContent = i.content;
+            div.style.background = "#fff";
+            div.style.padding = "8px";
+            div.style.marginTop = "8px";
+            div.style.borderRadius = "10px";
+            div.style.cursor = "pointer";
+            div.addEventListener("click", () => editIdea(div));
+            ideasContainer.appendChild(div);
+        }
+    });
+}
+
+
+// ---------- MODIFICA APPUNTI ----------
+function editNote(div){
+    const textarea=document.createElement("textarea");
+    textarea.value=div.textContent;
+    textarea.style.width="100%";
+    textarea.style.minHeight="80px";
+    textarea.style.padding="8px";
+    textarea.style.fontSize="1rem";
+    textarea.style.borderRadius="12px";
+    textarea.style.border="1px solid #ccc";
+    textarea.style.resize="vertical";
+    textarea.style.outline="none";
+    const oldText = div.textContent;
+    div.textContent="";
+    div.appendChild(textarea);
+    textarea.focus();
+    textarea.addEventListener("keydown",(e)=>{
+        if(e.key==="Enter"&&!e.shiftKey){
+            e.preventDefault();
+            const val=textarea.value.trim();
+            if(val){
+                div.textContent=val;
+                const idx=currentUser.data.notes.findIndex(x=>x.content===oldText && x.type!=="img");
+                if(idx>-1) currentUser.data.notes[idx].content=val;
+                saveAccount(currentUser.email,currentUser.password,currentUser.data);
+            }
+        }
+    });
+}
+function editIdea(div){
+    const textarea=document.createElement("textarea");
+    textarea.value=div.textContent;
+    textarea.style.width="100%";
+    textarea.style.minHeight="80px";
+    textarea.style.padding="8px";
+    textarea.style.fontSize="1rem";
+    textarea.style.borderRadius="12px";
+    textarea.style.border="1px solid #ccc";
+    textarea.style.resize="vertical";
+    textarea.style.outline="none";
+    const oldText = div.textContent;
+    div.textContent="";
+    div.appendChild(textarea);
+    textarea.focus();
+    textarea.addEventListener("keydown",(e)=>{
+        if(e.key==="Enter"&&!e.shiftKey){
+            e.preventDefault();
+            const val=textarea.value.trim();
+            if(val){
+                div.textContent=val;
+                const idx=currentUser.data.ideas.findIndex(x=>x.content===oldText && x.type!=="img");
+                if(idx>-1) currentUser.data.ideas[idx].content=val;
+                saveAccount(currentUser.email,currentUser.password,currentUser.data);
+            }
+        }
+    });
+}
+
+// ---------- AUTO LOGIN ----------
+window.addEventListener("load", ()=>{
+    const savedUser=localStorage.getItem("currentUser");
+    if(savedUser){
+        const acc=loadAccount(savedUser);
+        if(acc){currentUser=acc; showMainApp();}
+    }
+});
+
+// ---------- APPLICA LINGUA ----------
+const translations = {
+    it:{mainTitle:"Appunti", cards:["I MIEI APPUNTI","IDEE","LISTA COSE DA FARE","ALTRO"], loginTitle:"Accedi", registerTitle:"Registrati", loginBtn:"Accedi", registerBtn:"Crea Account", newAccount:"Sei nuovo?", alreadyAccount:"Hai già un account?"},
+    en:{mainTitle:"Notes", cards:["MY NOTES","IDEAS","TO-DO LIST","OTHER"], loginTitle:"Login", registerTitle:"Register", loginBtn:"Login", registerBtn:"Create Account", newAccount:"New here?", alreadyAccount:"Already have an account?"}
+};
+function applyLanguage(lang){
+    const t=translations[lang]||translations.it;
+    document.querySelector(".main-title").textContent=t.mainTitle;
+    document.querySelectorAll(".card-footer").forEach((el,i)=> el.textContent=t.cards[i]);
+    document.querySelector("#login-screen h2").textContent=t.loginTitle;
+    document.querySelector("#login-screen .btn").textContent=t.loginBtn;
+    document.querySelector("#login-screen .register-link").innerHTML=`${t.newAccount} <a id="go-to-register">Registrati</a>`;
+    document.querySelector("#register-screen h2").textContent=t.registerTitle;
+    document.querySelector("#register-screen .btn").textContent=t.registerBtn;
+    document.querySelector("#register-screen .register-link").innerHTML=`${t.alreadyAccount} <a id="back-to-login">Accedi</a>`;
+}
+
+// ---------- APERTURA IMPOSTAZIONI ----------
+function openSettings(){
+    if(!currentUser) return;
+    settingsEmailInput.value=currentUser.email;
+    settingsPasswordInput.value=currentUser.password||"";
+    settingsLanguage.value=localStorage.getItem("lang")||"it";
+    settingsTheme.value=localStorage.getItem("theme")||"light";
+    document.body.style.backgroundColor=settingsTheme.value==="dark"?"#1e1e1e":"#f9f7f1";
+    switchScreens(mainApp, settingsScreen);
+}
+settingsIcon.addEventListener("click", openSettings);
+backToAppBtn.addEventListener("click",()=>switchScreens(settingsScreen,mainApp));
+updatePasswordBtn.addEventListener("click",()=>{
+    const pwd=settingsPasswordInput.value;
+    if(!validatePassword(pwd,settingsPasswordError)) return;
+    currentUser.password=pwd;
+    saveAccount(currentUser.email,pwd,currentUser.data);
+    localStorage.setItem("currentUser", currentUser.email);
+    alert("Password aggiornata!");
+});
+settingsLanguage.addEventListener("change",()=>{
+    const lang=settingsLanguage.value;
+    localStorage.setItem("lang",lang);
+    applyLanguage(lang);
+});
+settingsTheme.addEventListener("change",()=>{
+    localStorage.setItem("theme",settingsTheme.value);
+    document.body.style.backgroundColor=settingsTheme.value==="dark"?"#1e1e1e":"#f9f7f1";
+});
+
+// ---------- OVERLAY IMMAGINE ----------
+imgOverlay.addEventListener("click",()=>{imgOverlay.style.display="none"; overlayImg.src="";});
+
+// ---------- CLICK CARD ----------
+document.querySelectorAll(".card")[0].addEventListener("click",()=>{const visibleScreen=document.querySelector(".screen-box:not(.hidden)"); if(visibleScreen) switchScreens(visibleScreen,myNotesScreen);});
+document.querySelectorAll(".card")[1].addEventListener("click",()=>{loadIdeas(); const visibleScreen=document.querySelector(".screen-box:not(.hidden)"); if(visibleScreen) switchScreens(visibleScreen,ideasScreen);});
+
+// ---------- TORNA INDIETRO ----------
+backToMainBtn.addEventListener("click",()=>switchScreens(myNotesScreen,mainApp));
+backFromIdeasBtn.addEventListener("click",()=>switchScreens(ideasScreen,mainApp));
+backFromTodo.addEventListener("click", () => switchScreens(todoScreen, mainApp));
+backFromOther.addEventListener("click", () => switchScreens(otherScreen, mainApp));
+
+// ---------- FUNZIONE HANDLE PASTE IMAGE ----------
+function handlePasteImage(e, containerDiv, obj){
+    const items = e.clipboardData.items;
+    for(let item of items){
+        if(item.type.includes("image")){
+            const blob = item.getAsFile();
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = document.createElement("img");
+                img.src = ev.target.result;
+                img.className = "note-img";
+                img.style.maxHeight="120px";
+                img.style.borderRadius="10px";
+                img.style.objectFit="cover";
+                img.addEventListener("click", ()=>{overlayImg.src=img.src; imgOverlay.style.display="flex";});
+                containerDiv.insertBefore(img, containerDiv.querySelector("textarea"));
+                obj.image = img.src;
+                saveAccount(currentUser.email,currentUser.password,currentUser.data);
+            };
+            reader.readAsDataURL(blob);
+        }
+    }
+}
+
+// ---------- AGGIUNGI NUOVO APPUNTO ----------
+addNoteBtn.addEventListener("click",()=>{
+    const noteDiv=document.createElement("div");
+    noteDiv.style.display="flex";
+    noteDiv.style.alignItems="flex-start";
+    noteDiv.style.background="#fff";
+    noteDiv.style.padding="8px";
+    noteDiv.style.marginTop="8px";
+    noteDiv.style.borderRadius="10px";
+    noteDiv.style.gap="8px";
+
+    const textarea=document.createElement("textarea");
+    textarea.placeholder="Scrivi un appunto...";
+    textarea.style.flex="1";
+    textarea.style.minHeight="80px";
+    textarea.style.padding="8px";
+    textarea.style.fontSize="1rem";
+    textarea.style.borderRadius="10px";
+    textarea.style.border="1px solid #ccc";
+    textarea.style.resize="vertical";
+    textarea.style.outline="none";
+
+    noteDiv.appendChild(textarea);
+    notesContainer.appendChild(noteDiv);
+    textarea.focus();
+
+    if(!currentUser.data.notes) currentUser.data.notes=[];
+    const noteObj = {type:"text", content:"", image:null};
+    currentUser.data.notes.push(noteObj);
+
+    textarea.addEventListener("input",()=>{noteObj.content=textarea.value; saveAccount(currentUser.email,currentUser.password,currentUser.data);});
+    textarea.addEventListener("paste",(e)=>{handlePasteImage(e,noteDiv,noteObj);});
+});
+
+// ---------- AGGIUNGI NUOVA IDEA ----------
+addIdeaBtn.addEventListener("click",()=>{
+    const ideaDiv = document.createElement("div");
+    ideaDiv.style.display = "flex";
+    ideaDiv.style.alignItems = "flex-start";
+    ideaDiv.style.background = "#fff";
+    ideaDiv.style.padding = "8px";
+    ideaDiv.style.marginTop = "8px";
+    ideaDiv.style.borderRadius = "10px";
+    ideaDiv.style.gap = "8px";
+
+    const textarea = document.createElement("textarea");
+    textarea.placeholder = "Scrivi un’idea...";
+    textarea.style.flex = "1";
+    textarea.style.minHeight = "80px";
+    textarea.style.padding = "8px";
+    textarea.style.fontSize = "1rem";
+    textarea.style.borderRadius = "10px";
+    textarea.style.border = "1px solid #ccc";
+    textarea.style.resize = "vertical";
+    textarea.style.outline = "none";
+
+    ideaDiv.appendChild(textarea);
+    ideasContainer.appendChild(ideaDiv);
+    textarea.focus();
+
+    if(!currentUser.data.ideas) currentUser.data.ideas=[];
+    const ideaObj = {type:"text", content:"", image:null};
+    currentUser.data.ideas.push(ideaObj);
+
+    textarea.addEventListener("input",()=>{ideaObj.content=textarea.value; saveAccount(currentUser.email,currentUser.password,currentUser.data);});
+    textarea.addEventListener("paste",(e)=>{handlePasteImage(e,ideaDiv,ideaObj);});
+});
+
+// ---------- MENU POPUP ----------
+menuBtn.addEventListener("click",()=>{menuPopup.style.display="flex";});
+menuPopup.addEventListener("click",(e)=>{if(e.target===menuPopup) menuPopup.style.display="none";});
+menuMyNotes.addEventListener("click",()=>{menuPopup.style.display="none"; switchScreens(mainApp,myNotesScreen);});
+menuIdee.addEventListener("click",()=>{menuPopup.style.display="none"; loadIdeas(); const visibleScreen=document.querySelector(".screen-box:not(.hidden)"); if(visibleScreen) switchScreens(visibleScreen,ideasScreen);});
+menuToDo.addEventListener("click", () => {
+    menuPopup.style.display = "none";
+    loadTodos();
+    const visibleScreen = document.querySelector(".screen-box:not(.hidden)");
+    if (visibleScreen) switchScreens(visibleScreen, todoScreen);
+});
+
+menuAltro.addEventListener("click",()=>{menuPopup.style.display="none"; alert("Altro screen (da implementare)");});
+menuSettings.addEventListener("click",()=>{menuPopup.style.display="none"; openSettings();});
+menuInfo.addEventListener("click",()=>{menuPopup.style.display="none"; alert("Informazioni e privacy:\n- Tutti i dati restano sul dispositivo.\n- Le immagini incollate sono salvate localmente.\n- Nessun dato viene inviato online senza permesso.");});
+menuLogout.addEventListener("click",()=>{menuPopup.style.display="none"; localStorage.removeItem("currentUser"); currentUser=null; switchScreens(mainApp,loginScreen);});
+
+// ---------- OVERLAY INFORMAZIONI ----------
+const infoIcon = document.getElementById("info-icon");
+const infoOverlay = document.getElementById("info-overlay");
+const closeInfoBtn = document.getElementById("close-info");
+
+if (infoIcon && infoOverlay && closeInfoBtn) {
+    infoIcon.addEventListener("click", () => { infoOverlay.style.display = "flex"; });
+    closeInfoBtn.addEventListener("click", () => { infoOverlay.style.display = "none"; });
+    infoOverlay.addEventListener("click", (e) => { if (e.target === infoOverlay) infoOverlay.style.display = "none"; });
+}
+// ---------- CLICK CARD ----------
+document.querySelectorAll(".card")[0].addEventListener("click", () => {
+    loadNotes();
+    const visibleScreen = document.querySelector(".screen-box:not(.hidden)");
+    if (visibleScreen) switchScreens(visibleScreen, myNotesScreen);
+});
+
+document.querySelectorAll(".card")[1].addEventListener("click", () => {
+    loadIdeas();
+    const visibleScreen = document.querySelector(".screen-box:not(.hidden)");
+    if (visibleScreen) switchScreens(visibleScreen, ideasScreen);
+});
+
+document.querySelectorAll(".card")[2].addEventListener("click", () => {
+    loadTodos();
+    const visibleScreen = document.querySelector(".screen-box:not(.hidden)");
+    if (visibleScreen) switchScreens(visibleScreen, todoScreen);
+});
+
+document.querySelectorAll(".card")[3].addEventListener("click", () => {
+    loadOther();
+    const visibleScreen = document.querySelector(".screen-box:not(.hidden)");
+    if (visibleScreen) switchScreens(visibleScreen, otherScreen);
+});
+
+</script>
+
+</body>
+</html>
